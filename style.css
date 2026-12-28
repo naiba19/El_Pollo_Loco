@@ -342,6 +342,7 @@ a[href],
 }
 
 .instructions-touch {
+    display: none;
     font-size: 14px;
     text-align: center;
     margin: 0 0 16px;
@@ -402,8 +403,12 @@ a[href],
     margin-left: auto;
 }
 
-/* Phones and tablets: show the touch controls only while a game is running */
+/* Phones and tablets: explain the touch controls and show them while a game is running */
 @media (hover: none) and (pointer: coarse) {
+    .instructions-touch {
+        display: block;
+    }
+
     #canvas-container[data-state="playing"] #touch-controls {
         display: flex;
     }
