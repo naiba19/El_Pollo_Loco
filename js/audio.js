@@ -1,3 +1,23 @@
+/** All game sounds with their file, loop setting and volume. */
+const SOUNDS = {
+    music: { path: 'audio/backgroundMusic.mp3', loop: true, volume: 0.35 },
+    gameStart: { path: 'audio/game/gameStart.mp3', loop: false, volume: 0.6 },
+    gameWin: { path: 'audio/game/gameWin.wav', loop: false, volume: 0.6 },
+    gameLose: { path: 'audio/game/gameLose.wav', loop: false, volume: 0.6 },
+    run: { path: 'audio/character/characterRun.mp3', loop: true, volume: 0.4 },
+    jump: { path: 'audio/character/characterJump.wav', loop: false, volume: 0.5 },
+    damage: { path: 'audio/character/characterDamage.mp3', loop: false, volume: 0.6 },
+    dead: { path: 'audio/character/characterDead.wav', loop: false, volume: 0.6 },
+    snore: { path: 'audio/character/characterSnoring.mp3', loop: true, volume: 0.4 },
+    chickenDead: { path: 'audio/chicken/chickenDead.mp3', loop: false, volume: 0.6 },
+    chickenHurt: { path: 'audio/chicken/chickenHurt.mp3', loop: false, volume: 0.6 },
+    endbossApproach: { path: 'audio/endboss/endbossApproach.wav', loop: false, volume: 0.7 },
+    coin: { path: 'audio/collectibles/collectSound.wav', loop: false, volume: 0.5 },
+    bottleCollect: { path: 'audio/collectibles/bottleCollectSound.wav', loop: false, volume: 0.5 },
+    bottleThrow: { path: 'audio/throwable/bottleThrow.mp3', loop: false, volume: 0.5 },
+    bottleBreak: { path: 'audio/throwable/bottleBreak.mp3', loop: false, volume: 0.6 }
+};
+
 /**
  * Centralized audio manager for El Pollo Loco.
  * Registers all sounds, gates playback behind the sound preference,
@@ -5,27 +25,9 @@
  */
 class AudioManager {
     /**
-     * Creates the audio manager and registers all game sounds.
+     * Creates the audio manager. Audio elements are created on first use.
      */
     constructor() {
-        this.sounds = {
-            music: { path: 'audio/backgroundMusic.mp3', loop: true, volume: 0.35 },
-            gameStart: { path: 'audio/game/gameStart.mp3', loop: false, volume: 0.6 },
-            gameWin: { path: 'audio/game/gameWin.wav', loop: false, volume: 0.6 },
-            gameLose: { path: 'audio/game/gameLose.wav', loop: false, volume: 0.6 },
-            run: { path: 'audio/character/characterRun.mp3', loop: true, volume: 0.4 },
-            jump: { path: 'audio/character/characterJump.wav', loop: false, volume: 0.5 },
-            damage: { path: 'audio/character/characterDamage.mp3', loop: false, volume: 0.6 },
-            dead: { path: 'audio/character/characterDead.wav', loop: false, volume: 0.6 },
-            snore: { path: 'audio/character/characterSnoring.mp3', loop: true, volume: 0.4 },
-            chickenDead: { path: 'audio/chicken/chickenDead.mp3', loop: false, volume: 0.6 },
-            chickenHurt: { path: 'audio/chicken/chickenHurt.mp3', loop: false, volume: 0.6 },
-            endbossApproach: { path: 'audio/endboss/endbossApproach.wav', loop: false, volume: 0.7 },
-            coin: { path: 'audio/collectibles/collectSound.wav', loop: false, volume: 0.5 },
-            bottleCollect: { path: 'audio/collectibles/bottleCollectSound.wav', loop: false, volume: 0.5 },
-            bottleThrow: { path: 'audio/throwable/bottleThrow.mp3', loop: false, volume: 0.5 },
-            bottleBreak: { path: 'audio/throwable/bottleBreak.mp3', loop: false, volume: 0.6 }
-        };
         this.audioElements = {};
         this.activeLoops = new Set();
         this.activeEffects = new Set();
@@ -37,7 +39,7 @@ class AudioManager {
      * @returns {HTMLAudioElement|null} The audio element, or null if unknown.
      */
     getAudio(name) {
-        let def = this.sounds[name];
+        let def = SOUNDS[name];
         if (!def) {
             return null;
         }
@@ -57,11 +59,8 @@ class AudioManager {
      * @returns {void}
      */
     play(name) {
-        if (!isSoundOn()) {
-            return;
-        }
         let audio = this.getAudio(name);
-        if (!audio) {
+        if (!isSoundOn() || !audio) {
             return;
         }
         let instance = audio.cloneNode();

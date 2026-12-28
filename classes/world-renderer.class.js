@@ -83,33 +83,41 @@ class WorldRenderer {
      * @returns {void}
      */
     drawSleepEffect(character) {
-        if (!character.isSleeping()) {
-            return;
-        }
+        if (!character.isSleeping()) return;
         let x = character.otherDirection ? character.x + 20 : character.x + character.width - 20;
         let y = character.y + 30;
         this.ctx.save();
         this.ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
         this.ctx.strokeStyle = "rgba(122, 59, 18, 0.8)";
         this.ctx.lineWidth = 3;
-        [["700 22px", "Z", 0, 0], ["700 16px", "z", 14, -14], ["700 12px", "z", 26, -26]].forEach(([font, text, dx, dy]) => {
-            this.ctx.font = `${font} Poppins, Arial, sans-serif`;
-            this.ctx.strokeText(text, x + dx, y + dy);
-            this.ctx.fillText(text, x + dx, y + dy);
-        });
+        this.drawSleepLetter("Z", 22, x, y);
+        this.drawSleepLetter("z", 16, x + 14, y - 14);
+        this.drawSleepLetter("z", 12, x + 26, y - 26);
         this.ctx.restore();
     }
 
     /**
-     * Draws the win/loss image and reveals the restart and home buttons.
+     * Draws one outlined letter of the sleep effect.
+     * @param {string} letter - The letter to draw.
+     * @param {number} size - The font size in pixels.
+     * @param {number} x - The horizontal position.
+     * @param {number} y - The vertical position.
+     * @returns {void}
+     */
+    drawSleepLetter(letter, size, x, y) {
+        this.ctx.font = `700 ${size}px Poppins, Arial, sans-serif`;
+        this.ctx.strokeText(letter, x, y);
+        this.ctx.fillText(letter, x, y);
+    }
+
+    /**
+     * Draws the win or loss image once the game is over.
      * @param {World} world - The world state to render.
      * @returns {void}
      */
     drawEndscreen(world) {
         if (world.gameOver && world.gameOverImage) {
             this.ctx.drawImage(world.gameOverImage, 0, 0, this.canvas.width, this.canvas.height);
-            document.getElementById('restart').style.display = 'inline-block';
-            document.getElementById('home').style.display = 'inline-block';
         }
     }
 

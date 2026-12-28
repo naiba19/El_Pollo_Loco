@@ -341,8 +341,6 @@ class World {
      * @returns {void}
      */
     restart() {
-        document.getElementById('restart').style.display = 'none';
-        document.getElementById('home').style.display = 'none';
         setGameState('playing');
         this.gameOver = false;
         this.gameOverImage = null;

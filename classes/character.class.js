@@ -129,12 +129,8 @@ class Character extends MovableObject {
     handleWalking() {
         let right = this.world.keyboard.RIGHT && this.x < this.world.level.level_end_x;
         let left = this.world.keyboard.LEFT && this.x > 0;
-        if (right) {
-            this.moveRight();
-        }
-        if (left) {
-            this.moveLeft();
-        }
+        if (right) this.moveRight();
+        if (left) this.moveLeft();
         if (right || left) {
             this.otherDirection = left;
             this.recordActivity();

@@ -46,8 +46,6 @@ function startGame() {
     if (!canvas) {
         init();
     }
-    document.getElementById('start-screen').style.display = 'none';
-    document.getElementById('start').style.display = 'none';
     audioManager.play('gameStart');
     audioManager.playLoop('music');
     world = new World(canvas, keyboard);
@@ -62,11 +60,7 @@ function goHome() {
     if (world) {
         world.stopped = true;
     }
-    document.getElementById('restart').style.display = 'none';
-    document.getElementById('home').style.display = 'none';
     setGameState('start');
-    document.getElementById('start-screen').style.display = 'block';
-    document.getElementById('start').style.display = 'inline-flex';
     audioManager.stopAllLoops();
     world = null;
 }
@@ -148,12 +142,9 @@ function lockBackgroundScroll() {
     window.scrollTo(0, 0);
 }
 
-
 const KEY_MAP = {
     ArrowRight: 'RIGHT',
     ArrowLeft: 'LEFT',
-    ArrowUp: 'UP',
-    ArrowDown: 'DOWN',
     ' ': 'SPACE',
     d: 'D',
     D: 'D'
@@ -184,26 +175,30 @@ window.addEventListener("keydown", (e) => {
 });
 
 /**
- * Scales the canvas to fit the viewport while preserving its 720:480 aspect ratio.
+ * Fits the canvas into the viewport while preserving its 720:480 aspect ratio.
  * @returns {void}
  */
-function checkOrientation() {
-    let container = document.getElementById('canvas-container');
+function resizeCanvas() {
     let canvas = document.getElementById('canvas');
-    if (!container || !canvas) {
-        return;
-    }
     canvas.style.width = '';
     canvas.style.height = '';
-    let availableWidth = Math.min(container.parentElement.clientWidth, 720);
-    let reservedHeight = window.innerHeight - container.getBoundingClientRect().top - 16;
-    let scale = Math.min(availableWidth / 720, reservedHeight / 480, 1);
+    let scale = getCanvasScale();
     if (scale > 0 && scale < 1) {
         canvas.style.width = `${Math.floor(720 * scale)}px`;
         canvas.style.height = `${Math.floor(480 * scale)}px`;
     }
 }
 
-window.addEventListener("resize", checkOrientation);
-window.addEventListener("load", checkOrientation);
-window.addEventListener("orientationchange", checkOrientation);
+/**
+ * Computes how much the canvas must shrink to fit the free space.
+ * @returns {number} The scale factor, at most 1.
+ */
+function getCanvasScale() {
+    let container = document.getElementById('canvas-container');
+    let availableHeight = window.innerHeight - container.getBoundingClientRect().top - 16;
+    return Math.min(document.body.clientWidth / 720, availableHeight / 480, 1);
+}
+
+window.addEventListener("resize", resizeCanvas);
+window.addEventListener("load", resizeCanvas);
+window.addEventListener("orientationchange", resizeCanvas);

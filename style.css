@@ -79,6 +79,12 @@ a[href],
     object-fit: contain;
 }
 
+/* The container's data-state (start, playing, ended) decides which controls are visible */
+#canvas-container:not([data-state="start"]) #start-screen,
+#canvas-container:not([data-state="ended"]) #endscreen-buttons {
+    display: none;
+}
+
 #endscreen-buttons {
     position: absolute;
     bottom: 24px;
