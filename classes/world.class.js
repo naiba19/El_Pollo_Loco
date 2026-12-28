@@ -5,6 +5,10 @@ class World {
     /** Height at which thrown bottles hit the ground. */
     static GROUND_Y = 430;
 
+    /** Coins needed for one healing, and the health it restores. */
+    static COINS_PER_HEAL = 5;
+    static HEAL_AMOUNT = 20;
+
     character = new Character();
     level = createLevel1();
     keyboard;
@@ -89,6 +93,7 @@ class World {
         this.checkThrowableObjects();
         this.checkThrowableObjectsCollisions();
         this.checkCoinCollisions();
+        this.exchangeCoinsForHealth();
         this.checkBottleCollisions();
         this.refillBottles();
         this.checkGameOver();
@@ -222,6 +227,22 @@ class World {
      */
     checkCoinCollisions() {
         this.checkCollectibles(this.level.coins, 'collectedCoins', this.coinBar, 'coin');
+    }
+
+    /**
+     * Trades a full coin bar for health once enough health is missing, so no coin is wasted.
+     * @returns {void}
+     */
+    exchangeCoinsForHealth() {
+        let needsHealth = !this.character.isDead() && this.character.energy <= 100 - World.HEAL_AMOUNT;
+        if (!needsHealth || this.collectedCoins < World.COINS_PER_HEAL) {
+            return;
+        }
+        this.collectedCoins -= World.COINS_PER_HEAL;
+        this.character.energy += World.HEAL_AMOUNT;
+        this.coinBar.setPercentage(this.collectedCoins * 20);
+        this.statusBar.setPercentage(this.character.energy);
+        audioManager.play('bottleCollect');
     }
 
     /**
