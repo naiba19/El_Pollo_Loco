@@ -170,35 +170,28 @@ window.addEventListener("keyup", (e) => setKey(e, false));
 
 window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+        closeInstructions();
         closeImpressum();
     }
 });
 
 /**
- * Fits the canvas into the viewport while preserving its 720:480 aspect ratio.
+ * Fits the game into the viewport while preserving its 720:480 aspect ratio.
+ * In fullscreen mode the stylesheet takes care of the size.
  * @returns {void}
  */
-function resizeCanvas() {
+function resizeGame() {
+    let scale = Math.min(document.body.clientWidth / 720, (window.innerHeight - 32) / 480, 1);
+    let isScaled = scale < 1 && !document.fullscreenElement;
+    let width = isScaled ? `${Math.floor(720 * scale)}px` : '';
+    let height = isScaled ? `${Math.floor(480 * scale)}px` : '';
     let canvas = document.getElementById('canvas');
-    canvas.style.width = '';
-    canvas.style.height = '';
-    let scale = getCanvasScale();
-    if (scale > 0 && scale < 1) {
-        canvas.style.width = `${Math.floor(720 * scale)}px`;
-        canvas.style.height = `${Math.floor(480 * scale)}px`;
-    }
+    canvas.style.width = width;
+    canvas.style.height = height;
+    document.getElementById('canvas-container').style.width = width;
 }
 
-/**
- * Computes how much the canvas must shrink to fit the free space.
- * @returns {number} The scale factor, at most 1.
- */
-function getCanvasScale() {
-    let container = document.getElementById('canvas-container');
-    let availableHeight = window.innerHeight - container.getBoundingClientRect().top - 16;
-    return Math.min(document.body.clientWidth / 720, availableHeight / 480, 1);
-}
-
-window.addEventListener("resize", resizeCanvas);
-window.addEventListener("load", resizeCanvas);
-window.addEventListener("orientationchange", resizeCanvas);
+window.addEventListener("resize", resizeGame);
+document.addEventListener("fullscreenchange", resizeGame);
+window.addEventListener("load", resizeGame);
+window.addEventListener("orientationchange", resizeGame);
