@@ -38,7 +38,9 @@ The game is object-oriented. Everything on the canvas inherits from `DrawableObj
 DrawableObject
 ├── MovableObject
 │   ├── Character
-│   ├── Chicken, SmallChicken, Endboss
+│   ├── ChickenBase
+│   │   └── Chicken, SmallChicken
+│   ├── Endboss
 │   ├── ThrowableObject
 │   └── Cloud, BackgroundObject
 ├── Coin, Bottle
@@ -56,6 +58,17 @@ DrawableObject
 | `js/` | Start and end of the game, audio, sound setting and fullscreen |
 | `levels/` | Level setup |
 | `images/`, `audio/`, `fonts/` | Assets |
+
+## Challenges and solutions
+
+After the first finished version I tested the game critically again and found bugs that only show up when you play for longer or on other devices.
+
+- **The second game was won immediately.** Every new game reused the same level object, so the Endboss was still dead after going back to the home screen. Now each game creates a fresh level. The lesson: shared objects keep their state.
+- **Timers piled up.** Every object ran its own `setInterval`, and none of them were stopped. After five restarts, almost 200 were running. One central game loop replaced them all.
+- **Key presses got lost.** The throw key was only checked every 200 ms, so about half of the short taps did nothing. The game now remembers a tap until the bottle is thrown.
+- **Chickens died without being touched.** Jumping on enemies used different measurements than normal collisions. Both now share the same collision boxes.
+- **Dialogs disappeared in fullscreen.** Browsers only show what is inside the fullscreen element, so the dialogs and touch buttons had to move into the game container.
+- **The Endboss was too easy.** Every hit froze him for longer than it took to throw the next bottle. A short freeze combined with a longer protection time made the fight fair but challenging.
 
 ## Credits
 
