@@ -191,7 +191,9 @@ function resizeGame() {
     document.getElementById('canvas-container').style.width = width;
 }
 
-window.addEventListener("resize", resizeGame);
-document.addEventListener("fullscreenchange", resizeGame);
-window.addEventListener("load", resizeGame);
-window.addEventListener("orientationchange", resizeGame);
+window.addEventListener("load", () => {
+    resizeGame();
+    window.addEventListener("resize", resizeGame);
+    window.addEventListener("orientationchange", resizeGame);
+    document.addEventListener("fullscreenchange", resizeGame);
+});
