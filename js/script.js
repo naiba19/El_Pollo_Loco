@@ -3,6 +3,22 @@ let world;
 let keyboard = new Keyboard();
 
 /**
+ * Loads all game images while the start screen is open, so nothing is missing in the first frame.
+ * Creating the objects is enough: they load their images but only move inside a running world.
+ * @returns {Object[]} The created objects, kept so the images stay in memory.
+ */
+function preloadImages() {
+    let endscreens = ['9_intro_outro_screens/game_over/you lost.png', 'You won, you lost/You won A.png'];
+    return [
+        createLevel1(), new Character(), new ThrowableObject(0, 0, false),
+        new StatusBar(), new BottleBar(), new CoinBar(), new EndbossBar(),
+        ...endscreens.map(path => Object.assign(new Image(), { src: `images/${path}` }))
+    ];
+}
+
+const preloadedImages = preloadImages();
+
+/**
  * Grabs the canvas element. Called once before the game starts.
  * @returns {void}
  */
