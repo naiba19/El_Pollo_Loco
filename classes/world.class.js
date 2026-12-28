@@ -2,6 +2,9 @@ class World {
     /** Length of one game step in milliseconds (60 steps per second on every monitor). */
     static STEP = 1000 / 60;
 
+    /** Height at which thrown bottles hit the ground. */
+    static GROUND_Y = 430;
+
     character = new Character();
     level = createLevel1();
     keyboard;
@@ -70,6 +73,7 @@ class World {
     update() {
         let { enemies, clouds, coins } = this.level;
         [this.character, ...enemies, ...clouds, ...coins, ...this.throwableObjects].forEach(o => o.update());
+        this.throwableObjects = this.throwableObjects.filter(bottle => !bottle.isFinished);
         if (!this.gameOver) {
             this.runGameLogicChecks();
         }
@@ -177,18 +181,18 @@ class World {
     }
 
     /**
-     * Damages the first live enemy hit by a thrown bottle and removes spent bottles.
+     * Breaks flying bottles that hit a living enemy or the ground.
      * @returns {void}
      */
     checkThrowableObjectsCollisions() {
-        this.throwableObjects.forEach((bottle, bottleIndex) => {
+        this.throwableObjects.filter(bottle => !bottle.isBroken).forEach(bottle => {
             let hitEnemy = this.level.enemies.find(enemy => !enemy.isDead() && bottle.isColliding(enemy));
             if (hitEnemy) {
                 this.handleBottleHit(hitEnemy);
-                this.throwableObjects.splice(bottleIndex, 1);
-            } else if (bottle.y > 400) {
+                bottle.break();
+            } else if (bottle.y > World.GROUND_Y - bottle.height) {
                 audioManager.play('bottleBreak');
-                this.throwableObjects.splice(bottleIndex, 1);
+                bottle.break();
             }
         });
     }
@@ -338,8 +342,7 @@ class World {
             x: 120,
             y: 80,
             speedY: 0,
-            currentImage: 0,
-            deathAnimationStarted: false,
+            currentAnimation: null,
             otherDirection: false,
             lastHit: 0,
             lastMoveTime: new Date().getTime(),

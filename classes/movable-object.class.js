@@ -13,7 +13,7 @@ class MovableObject extends DrawableObject {
      */
     updateVerticalPosition() {
         let scale = World.STEP / 40;
-        this.prevFeetY = this.y + this.height;
+        this.previousBottom = this.getCollisionBox().bottom;
         if (this.isAboveGround() || this.speedY > 0) {
             this.y -= this.speedY * scale;
             this.speedY -= this.acceleration * scale;
@@ -59,22 +59,18 @@ class MovableObject extends DrawableObject {
     }
 
     /**
-     * Checks whether the object is falling onto another object from above.
+     * Checks whether the object lands on another object from above.
+     * Uses the same collision boxes as isColliding, so only a real touch counts.
      * @param {DrawableObject} mo - The object being landed on.
-     * @returns {boolean} True when the feet cross the target's top while falling.
+     * @returns {boolean} True when the feet come from above and touch the upper part of the target.
      */
     isFallingOn(mo) {
-        if (this.speedY >= 0) {
+        if (this.speedY >= 0 || !this.isColliding(mo)) {
             return false;
         }
-        let horizontalOverlap = this.x + this.width > mo.x && this.x < mo.x + mo.width;
-        if (!horizontalOverlap) {
-            return false;
-        }
-        let feetY = this.y + this.height;
-        let prevFeet = this.prevFeetY !== undefined ? this.prevFeetY : feetY;
-        let enemyTop = mo.y;
-        return prevFeet <= enemyTop + mo.height * 0.6 && feetY >= enemyTop;
+        let target = mo.getCollisionBox();
+        let highestSideHit = target.top + (target.bottom - target.top) * 0.6;
+        return this.previousBottom <= highestSideHit;
     }
 
     /**

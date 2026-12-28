@@ -67,13 +67,24 @@ class Character extends MovableObject {
         "images/2_character_pepe/1_idle/long_idle/I-20.png"
     ];
 
+    /** Every animation with its images and the display time per image in milliseconds. */
+    ANIMATIONS = {
+        dead: { images: this.IMAGES_DEAD, interval: 100 },
+        hurt: { images: this.IMAGES_HURT, interval: 120 },
+        jump: { images: this.IMAGES_JUMPING, interval: 110 },
+        walk: { images: this.IMAGES_WALKING, interval: 60 },
+        sleep: { images: this.IMAGES_SLEEP, interval: 200 },
+        idle: { images: this.IMAGES_IDLE, interval: 200 }
+    };
+
     world;
+    currentAnimation = null;
     lastMoveTime = new Date().getTime();
     isRunningSoundPlaying = false;
     isSnoreSoundPlaying = false;
 
     /**
-     * Creates the playable character, and loads its sprites.
+     * Creates the playable character and loads its sprites.
      */
     constructor() {
         super().loadImage("images/2_character_pepe/2_walk/W-21.png");
@@ -95,7 +106,8 @@ class Character extends MovableObject {
             this.world.camera_x = -this.x + 100;
         }
         this.updateVerticalPosition();
-        if (this.isFrameDue(50)) {
+        this.updateSnoreSound(this.isSleeping());
+        if (this.isDead() || !this.world.gameOver) {
             this.updateAnimation();
         }
     }
@@ -143,6 +155,15 @@ class Character extends MovableObject {
     }
 
     /**
+     * Starts a jump and plays the jump animation from its first image.
+     * @returns {void}
+     */
+    jump() {
+        super.jump();
+        this.currentAnimation = null;
+    }
+
+    /**
      * Starts or stops the running loop based on whether the character is moving on the ground.
      * @param {boolean} moving - True while a movement key is held.
      * @returns {void}
@@ -166,50 +187,47 @@ class Character extends MovableObject {
     }
 
     /**
-     * Selects and plays the animation matching the character's current state.
+     * Shows the next image when it is due. A new animation starts immediately with its first image.
      * @returns {void}
      */
     updateAnimation() {
-        if (this.isDead()) {
-            this.playDeathAnimation();
-        } else if (this.world.gameOver) {
+        let animation = this.ANIMATIONS[this.getAnimationName()];
+        if (animation !== this.currentAnimation) {
+            this.startAnimation(animation);
+        } else if (!this.isFrameDue(animation.interval)) {
             return;
-        } else if (this.isHurt()) {
-            this.playAnimation(this.IMAGES_HURT);
-        } else if (this.isAboveGround()) {
-            this.playAnimation(this.IMAGES_JUMPING);
-        } else if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
-            this.playAnimation(this.IMAGES_WALKING);
+        }
+        if (this.isDead()) {
+            this.playAnimationOnce(animation.images);
         } else {
-            this.playIdleAnimation();
+            this.playAnimation(animation.images);
         }
     }
 
     /**
-     * Plays the death animation once, starting from the first frame.
+     * Returns the animation that matches the character's current state.
+     * @returns {string} The key in ANIMATIONS.
+     */
+    getAnimationName() {
+        if (this.isDead()) return 'dead';
+        if (this.isHurt()) return 'hurt';
+        if (this.isAboveGround()) return 'jump';
+        if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) return 'walk';
+        return this.isSleeping() ? 'sleep' : 'idle';
+    }
+
+    /**
+     * Switches to another animation and plays the death sound when the character dies.
+     * @param {{images: string[], interval: number}} animation - The animation to start.
      * @returns {void}
      */
-    playDeathAnimation() {
-        if (!this.deathAnimationStarted) {
-            this.currentImage = 0;
-            this.deathAnimationStarted = true;
+    startAnimation(animation) {
+        this.currentAnimation = animation;
+        this.currentImage = 0;
+        this.frameTime = 0;
+        if (animation === this.ANIMATIONS.dead) {
             audioManager.stopAllLoops();
             audioManager.play('dead');
-        }
-        this.playAnimationOnce(this.IMAGES_DEAD);
-    }
-
-    /**
-     * Plays the idle animation, switching to the sleep animation after about 6.5 seconds.
-     * @returns {void}
-     */
-    playIdleAnimation() {
-        if (this.isSleeping()) {
-            this.playAnimation(this.IMAGES_SLEEP);
-            this.updateSnoreSound(true);
-        } else {
-            this.playAnimation(this.IMAGES_IDLE);
-            this.updateSnoreSound(false);
         }
     }
 
@@ -218,7 +236,7 @@ class Character extends MovableObject {
      * @returns {boolean} True while the sleep animation should play.
      */
     isSleeping() {
-        if (this.isDead() || this.isHurt() || this.isAboveGround()) {
+        if (this.world.gameOver || this.isDead() || this.isHurt() || this.isAboveGround()) {
             return false;
         }
         if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
