@@ -11,6 +11,6 @@ class CoinBar extends StatusBarBase {
             'images/7_statusbars/1_statusbar/1_statusbar_coin/green/60.png',
             'images/7_statusbars/1_statusbar/1_statusbar_coin/green/80.png',
             'images/7_statusbars/1_statusbar/1_statusbar_coin/green/100.png'
-        ], 40, 100, 0, /* inclusiveThresholds */ true);
+        ], 40, 100, 0);
     }
 }

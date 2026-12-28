@@ -2,7 +2,6 @@ class StatusBarBase extends DrawableObject {
 
     IMAGES = [];
     percentage = 0;
-    inclusiveThresholds = false;
 
     /**
      * Creates a status bar with the given images, position and initial fill.
@@ -10,12 +9,10 @@ class StatusBarBase extends DrawableObject {
      * @param {number} x - The horizontal position on the canvas.
      * @param {number} y - The vertical position on the canvas.
      * @param {number} percentage - The initial fill percentage (0-100).
-     * @param {boolean} inclusiveThresholds - True to switch images at exact 20-step values, false to switch only above them.
      */
-    constructor(images, x, y, percentage, inclusiveThresholds) {
+    constructor(images, x, y, percentage) {
         super();
         this.IMAGES = images;
-        this.inclusiveThresholds = inclusiveThresholds;
         this.loadImages(this.IMAGES);
         this.x = x;
         this.y = y;
@@ -37,28 +34,10 @@ class StatusBarBase extends DrawableObject {
 
     /**
      * Maps the current percentage to the matching status bar image index.
-     * @returns {number} The image index for the current percentage.
+     * Rounds up, so the bar only looks empty when the value is really zero.
+     * @returns {number} The image index from 0 (empty) to 5 (full).
      */
     resolveImageIndex() {
-        let thresholds = [100, 80, 60, 40, 20];
-        for (let i = 0; i < thresholds.length; i++) {
-            if (this.reachesThreshold(thresholds[i], i)) {
-                return 5 - i;
-            }
-        }
-        return 0;
-    }
-
-    /**
-     * Checks the percentage against a threshold using this bar's comparison mode.
-     * @param {number} threshold - The threshold to compare with.
-     * @param {number} i - The threshold index (0 is the full bar).
-     * @returns {boolean} True when the percentage reaches the threshold.
-     */
-    reachesThreshold(threshold, i) {
-        if (this.inclusiveThresholds) {
-            return this.percentage >= threshold;
-        }
-        return i === 0 ? this.percentage == 100 : this.percentage > threshold;
+        return Math.min(Math.ceil(this.percentage / 20), 5);
     }
 }

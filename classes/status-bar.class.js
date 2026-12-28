@@ -11,6 +11,6 @@ class StatusBar extends StatusBarBase {
             'images/7_statusbars/1_statusbar/2_statusbar_health/blue/60.png',
             'images/7_statusbars/1_statusbar/2_statusbar_health/blue/80.png',
             'images/7_statusbars/1_statusbar/2_statusbar_health/blue/100.png'
-        ], 40, 0, 100, /* inclusiveThresholds */ false);
+        ], 40, 0, 100);
     }
 }

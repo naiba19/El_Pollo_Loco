@@ -11,6 +11,6 @@ class EndbossBar extends StatusBarBase {
             'images/7_statusbars/2_statusbar_endboss/orange/orange60.png',
             'images/7_statusbars/2_statusbar_endboss/orange/orange80.png',
             'images/7_statusbars/2_statusbar_endboss/orange/orange100.png'
-        ], 480, 0, 100, /* inclusiveThresholds */ false);
+        ], 480, 0, 100);
     }
 }
