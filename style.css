@@ -280,6 +280,7 @@ a[href],
     border-radius: 12px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
     padding: 32px 28px;
+    box-sizing: border-box;
     font-family: 'Poppins', Arial, Helvetica, sans-serif;
     color: #4e2a0e;
 }
