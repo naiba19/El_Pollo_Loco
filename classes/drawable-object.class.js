@@ -2,6 +2,7 @@ class DrawableObject {
     img;
     imageCache = {};
     currentImage = 0;
+    frameTime = 0;
     x = 120;
     y = 280;
     height = 150;
@@ -16,6 +17,20 @@ class DrawableObject {
     loadImage(path) {
         this.img = new Image();
         this.img.src = path;
+    }
+
+    /**
+     * Counts game time and reports when the next animation frame should be shown.
+     * @param {number} interval - The time per animation frame in milliseconds.
+     * @returns {boolean} True when the interval has passed.
+     */
+    isFrameDue(interval) {
+        this.frameTime += World.STEP;
+        if (this.frameTime < interval) {
+            return false;
+        }
+        this.frameTime -= interval;
+        return true;
     }
 
     /**

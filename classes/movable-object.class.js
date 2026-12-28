@@ -5,26 +5,18 @@ class MovableObject extends DrawableObject {
     acceleration = 2.5;
     energy = 100;
     lastHit = 0;
+    hurtDuration = 1500;
 
     /**
-     * Starts the gravity loop that pulls the object toward the ground.
-     * @returns {void}
-     */
-    applyGravity() {
-        setInterval(() => {
-            this.updateVerticalPosition();
-        }, 1000 / 25);
-    }
-
-    /**
-     * Updates the vertical position and speed for one gravity step.
+     * Applies gravity for one game step. Speeds are defined per 40 ms, so they are scaled to the step.
      * @returns {void}
      */
     updateVerticalPosition() {
+        let scale = World.STEP / 40;
         this.prevFeetY = this.y + this.height;
         if (this.isAboveGround() || this.speedY > 0) {
-            this.y -= this.speedY;
-            this.speedY -= this.acceleration;
+            this.y -= this.speedY * scale;
+            this.speedY -= this.acceleration * scale;
             this.landOnGround();
         }
     }
@@ -34,7 +26,7 @@ class MovableObject extends DrawableObject {
      * @returns {void}
      */
     landOnGround() {
-        if (!(this instanceof ThrowableObject) && this.y > 180) {
+        if (!(this instanceof ThrowableObject) && this.y >= 180) {
             this.y = 180;
             this.speedY = 0;
         }
@@ -100,13 +92,19 @@ class MovableObject extends DrawableObject {
     }
 
     /**
-     * Checks whether the object was hit within the last 1.5 seconds.
+     * Returns the time since the object was last hit.
+     * @returns {number} The time in milliseconds.
+     */
+    getTimeSinceHit() {
+        return new Date().getTime() - this.lastHit;
+    }
+
+    /**
+     * Checks whether the object was hit recently.
      * @returns {boolean} True while the hurt animation should play.
      */
     isHurt() {
-        let timePassed = new Date().getTime() - this.lastHit;
-        timePassed = timePassed / 1000;
-        return timePassed < 1.5;
+        return this.getTimeSinceHit() < this.hurtDuration;
     }
 
     /**

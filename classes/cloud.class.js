@@ -3,7 +3,7 @@ class Cloud extends MovableObject {
     width = 500;
 
     /**
-     * Creates a cloud at the given position with a random drift speed and starts its drift.
+     * Creates a cloud at the given position with a random drift speed.
      * @param {number} x - The horizontal start position.
      * @param {number} [y=50] - The vertical position.
      */
@@ -12,27 +12,16 @@ class Cloud extends MovableObject {
         this.x = x;
         this.y = y;
         this.speed = 0.1 + Math.random() * 0.25;
-        this.animate();
-    }
-
-    /**
-     * Starts the cloud's horizontal drift.
-     * @returns {void}
-     */
-    animate() {
-        this.moveLeft();
     }
 
     /**
      * Moves the cloud slowly to the left, looping back to the right when it leaves the level.
      * @returns {void}
      */
-    moveLeft() {
-        setInterval(() => {
-            this.x -= this.speed;
-            if (this.x + this.width < -719) {
-                this.x = 719 * 3;
-            }
-        }, 1000 / 60);
+    update() {
+        this.moveLeft();
+        if (this.x + this.width < -719) {
+            this.x = 719 * 3;
+        }
     }
 }

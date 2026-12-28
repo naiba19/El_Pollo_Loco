@@ -1,4 +1,7 @@
 class World {
+    /** Length of one game step in milliseconds (60 steps per second on every monitor). */
+    static STEP = 1000 / 60;
+
     character = new Character();
     level = createLevel1();
     keyboard;
@@ -12,20 +15,23 @@ class World {
     collectedCoins = 0;
     lastThrowTime = 0;
     throwCooldown = 500;
+    lastContactTime = 0;
+    contactCooldown = 200;
+    lastFrameTime = performance.now();
+    unprocessedTime = 0;
     gameOver = false;
     gameOverImage = null;
 
     /**
-     * Creates the game world, starts rendering and the game loop.
+     * Creates the game world, and starts the game loop.
      * @param {HTMLCanvasElement} canvas - The canvas element to render on.
      * @param {Keyboard} keyboard - The shared keyboard state.
      */
     constructor(canvas, keyboard) {
         this.renderer = new WorldRenderer(canvas);
         this.keyboard = keyboard;
-        this.draw();
         this.setWorld();
-        this.run();
+        this.runLoop(this.lastFrameTime);
     }
 
     /**
@@ -38,26 +44,35 @@ class World {
     }
 
     /**
-     * Starts the recurring game-logic loops (collisions, game over, jump-kills).
+     * The only loop of the game: runs all game steps that are due, draws and schedules itself again.
+     * Long pauses (such as a hidden tab) are cut to 100 ms, so the game continues where it stopped.
+     * @param {number} now - The current time in milliseconds.
      * @returns {void}
      */
-    run() {
-        this.startLoop(() => this.runGameLogicChecks(), 200);
-        this.startLoop(() => this.checkJumpKills(), 1000 / 60);
+    runLoop(now) {
+        if (this.stopped) {
+            return;
+        }
+        this.unprocessedTime += Math.min(Math.max(now - this.lastFrameTime, 0), 100);
+        this.lastFrameTime = now;
+        while (this.unprocessedTime >= World.STEP) {
+            this.update();
+            this.unprocessedTime -= World.STEP;
+        }
+        this.renderer.render(this);
+        requestAnimationFrame(time => this.runLoop(time));
     }
 
     /**
-     * Runs a check repeatedly while the game is not over.
-     * @param {Function} check - The check to run on each tick.
-     * @param {number} interval - The tick interval in milliseconds.
+     * Advances every object by one game step and then checks the game rules.
      * @returns {void}
      */
-    startLoop(check, interval) {
-        setInterval(() => {
-            if (!this.gameOver) {
-                check();
-            }
-        }, interval);
+    update() {
+        let { enemies, clouds, coins } = this.level;
+        [this.character, ...enemies, ...clouds, ...coins, ...this.throwableObjects].forEach(o => o.update());
+        if (!this.gameOver) {
+            this.runGameLogicChecks();
+        }
     }
 
     /**
@@ -65,11 +80,13 @@ class World {
      * @returns {void}
      */
     runGameLogicChecks() {
+        this.checkJumpKills();
         this.checkCollisions();
         this.checkThrowableObjects();
         this.checkThrowableObjectsCollisions();
         this.checkCoinCollisions();
         this.checkBottleCollisions();
+        this.refillBottles();
         this.checkGameOver();
     }
 
@@ -98,16 +115,19 @@ class World {
         let now = new Date().getTime();
         if (this.canThrowBottle(now)) {
             this.throwBottle(now);
+        } else if (this.collectedBottles === 0) {
+            this.keyboard.throwRequested = false;
         }
     }
 
     /**
      * Checks whether a bottle can be thrown at the given time.
      * @param {number} now - The current timestamp in milliseconds.
-     * @returns {boolean} True when the throw key is held, a bottle is available and the cooldown passed.
+     * @returns {boolean} True when a throw is requested, a bottle is available and the cooldown passed.
      */
     canThrowBottle(now) {
-        return this.keyboard.D && this.collectedBottles > 0 && now - this.lastThrowTime > this.throwCooldown;
+        let requested = this.keyboard.D || this.keyboard.throwRequested;
+        return requested && this.collectedBottles > 0 && now - this.lastThrowTime > this.throwCooldown;
     }
 
     /**
@@ -117,6 +137,7 @@ class World {
      */
     throwBottle(now) {
         this.lastThrowTime = now;
+        this.keyboard.throwRequested = false;
         this.collectedBottles--;
         this.bottleBar.setPercentage(this.collectedBottles * 20);
         let otherDirection = this.character.otherDirection;
@@ -127,21 +148,32 @@ class World {
     }
 
     /**
-     * Applies damage to the character when colliding with a live enemy (not a jump-kill).
+     * Applies contact damage from all touching enemies, at most once per contact cooldown.
      * @returns {void}
      */
     checkCollisions() {
-        this.level.enemies.forEach(enemy => {
-            if (enemy.isDead() || !this.character.isColliding(enemy)) {
-                return;
-            }
-            if (!(enemy instanceof Endboss) && this.character.isFallingOn(enemy)) {
-                return;
-            }
-            this.character.hit();
+        let now = new Date().getTime();
+        if (now - this.lastContactTime < this.contactCooldown) {
+            return;
+        }
+        this.level.enemies.filter(enemy => this.isHurtBy(enemy)).forEach(enemy => {
+            this.lastContactTime = now;
+            this.character.hit(enemy instanceof Endboss ? 10 : 5);
             audioManager.play('damage');
             this.statusBar.setPercentage(this.character.energy);
         });
+    }
+
+    /**
+     * Checks whether a living enemy touches the character without being jumped on.
+     * @param {MovableObject} enemy - The enemy to check.
+     * @returns {boolean} True when the enemy hurts the character.
+     */
+    isHurtBy(enemy) {
+        if (enemy.isDead() || !this.character.isColliding(enemy)) {
+            return false;
+        }
+        return enemy instanceof Endboss || !this.character.isFallingOn(enemy);
     }
 
     /**
@@ -168,13 +200,14 @@ class World {
      */
     handleBottleHit(enemy) {
         audioManager.play('bottleBreak');
+        let energyBefore = enemy.energy;
         enemy.hit(20);
         if (enemy instanceof Endboss) {
             this.endbossBar.setPercentage(enemy.energy);
         }
         if (enemy.isDead()) {
             audioManager.play('chickenDead');
-        } else {
+        } else if (enemy.energy < energyBefore) {
             audioManager.play('chickenHurt');
         }
     }
@@ -212,6 +245,17 @@ class World {
                 audioManager.play(soundName);
             }
         });
+    }
+
+    /**
+     * Places a new bottle when none is left anywhere, so the endboss can always be defeated.
+     * @returns {void}
+     */
+    refillBottles() {
+        let bottlesLeft = this.collectedBottles + this.level.bottles.length + this.throwableObjects.length;
+        if (bottlesLeft === 0) {
+            this.level.bottles.push(new Bottle(200 + Math.random() * 1800, 350));
+        }
     }
 
     /**
@@ -317,17 +361,5 @@ class World {
         this.coinBar.setPercentage(0);
         this.endbossBar.setPercentage(100);
         this.camera_x = 0;
-    }
-
-    /**
-     * Renders one frame and schedules the next animation frame.
-     * @returns {void}
-     */
-    draw() {
-        if (this.stopped) {
-            return;
-        }
-        this.renderer.render(this);
-        requestAnimationFrame(() => this.draw());
     }
 }

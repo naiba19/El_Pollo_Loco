@@ -25,27 +25,30 @@ class Chicken extends MovableObject {
         let max = spawnRange ? spawnRange.max : 2200;
         this.x = min + Math.random() * (max - min);
         this.speed = 0.15 + Math.random() * 0.25;
-
-        this.animate();
     }
 
     /**
-     * Starts the movement and animation loops for the chicken.
+     * Walks the chicken to the left and animates it for one game step.
      * @returns {void}
      */
-    animate() {
-        this.moveInterval = setInterval(() => {
-            if (!this.isDead()) {
-                this.moveLeft();
-            }
-        }, 1000 / 60);
+    update() {
+        if (!this.isDead()) {
+            this.moveLeft();
+        }
+        if (this.isFrameDue(200)) {
+            this.updateAnimation();
+        }
+    }
 
-        this.animationInterval = setInterval(() => {
-            if (this.isDead()) {
-                this.img = this.imageCache[this.IMAGE_DEAD];
-            } else {
-                this.playAnimation(this.IMAGES_WALKING);
-            }
-        }, 200);
+    /**
+     * Shows the dead image or the next walking frame.
+     * @returns {void}
+     */
+    updateAnimation() {
+        if (this.isDead()) {
+            this.img = this.imageCache[this.IMAGE_DEAD];
+        } else {
+            this.playAnimation(this.IMAGES_WALKING);
+        }
     }
 }

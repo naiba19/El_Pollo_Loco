@@ -65,14 +65,14 @@ function bindTouchButton(buttonId, key) {
     let btn = document.getElementById(buttonId);
     btn.addEventListener('touchstart', (e) => {
         e.preventDefault();
-        keyboard[key] = true;
+        keyboard.press(key);
     }, { passive: false });
     btn.addEventListener('touchend', (e) => {
         e.preventDefault();
-        keyboard[key] = false;
+        keyboard.release(key);
     });
     btn.addEventListener('touchcancel', () => {
-        keyboard[key] = false;
+        keyboard.release(key);
     });
 }
 
@@ -151,8 +151,10 @@ const KEY_MAP = {
  */
 function setKey(event, isPressed) {
     let key = KEY_MAP[event.key];
-    if (key) {
-        keyboard[key] = isPressed;
+    if (key && isPressed) {
+        keyboard.press(key);
+    } else if (key) {
+        keyboard.release(key);
     }
 }
 

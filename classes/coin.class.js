@@ -18,18 +18,17 @@ class Coin extends DrawableObject {
         this.y = y;
         this.width = 100;
         this.height = 100;
-        this.animate();
     }
 
     /**
-     * Starts the coin's spinning animation.
+     * Shows the next frame of the coin animation when it is due.
      * @returns {void}
      */
-    animate() {
-        setInterval(() => {
+    update() {
+        if (this.isFrameDue(300)) {
             let i = this.currentImage % this.IMAGES.length;
             this.img = this.imageCache[this.IMAGES[i]];
             this.currentImage++;
-        }, 300);
+        }
     }
 }

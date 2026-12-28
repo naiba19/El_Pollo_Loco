@@ -73,7 +73,7 @@ class Character extends MovableObject {
     isSnoreSoundPlaying = false;
 
     /**
-     * Creates the playable character, loads its sprites and starts gravity and animation.
+     * Creates the playable character, and loads its sprites.
      */
     constructor() {
         super().loadImage("images/2_character_pepe/2_walk/W-21.png");
@@ -83,31 +83,21 @@ class Character extends MovableObject {
         this.loadImages(this.IMAGES_HURT);
         this.loadImages(this.IMAGES_IDLE);
         this.loadImages(this.IMAGES_SLEEP);
-        this.applyGravity();
-        this.animate();
     }
 
     /**
-     * Starts the movement and animation loops for the character.
+     * Updates movement, gravity, camera and animation for one game step.
      * @returns {void}
      */
-    animate() {
-        this.startMovementLoop();
-        this.startAnimationLoop();
-    }
-
-    /**
-     * Runs the movement loop that reads the keyboard and moves the camera.
-     * @returns {void}
-     */
-    startMovementLoop() {
-        setInterval(() => {
-            if (this.isDead() || this.world.gameOver) {
-                return;
-            }
+    update() {
+        if (!this.isDead() && !this.world.gameOver) {
             this.handleMovement();
             this.world.camera_x = -this.x + 100;
-        }, 1000 / 60);
+        }
+        this.updateVerticalPosition();
+        if (this.isFrameDue(50)) {
+            this.updateAnimation();
+        }
     }
 
     /**
@@ -173,16 +163,6 @@ class Character extends MovableObject {
      */
     recordActivity() {
         this.lastMoveTime = new Date().getTime();
-    }
-
-    /**
-     * Runs the animation loop that picks the correct sprite set each frame.
-     * @returns {void}
-     */
-    startAnimationLoop() {
-        setInterval(() => {
-            this.updateAnimation();
-        }, 50);
     }
 
     /**

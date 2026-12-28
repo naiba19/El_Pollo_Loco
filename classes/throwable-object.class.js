@@ -13,18 +13,20 @@ class ThrowableObject extends MovableObject {
         this.height = 60;
         this.width = 50;
         this.otherDirection = otherDirection;
-        this.throw();
+        this.speed = 400 * World.STEP / 1000; // 400 pixels per second
+        this.speedY = 30;
     }
 
     /**
-     * Launches the bottle forward with an upward arc and gravity.
+     * Moves the bottle along its arc for one game step.
      * @returns {void}
      */
-    throw() {
-        this.speedY = 30;
-        this.applyGravity();
-        setInterval(() => {
-            this.x += this.otherDirection ? -10 : 10;
-        }, 25);
+    update() {
+        if (this.otherDirection) {
+            this.moveLeft();
+        } else {
+            this.moveRight();
+        }
+        this.updateVerticalPosition();
     }
 }

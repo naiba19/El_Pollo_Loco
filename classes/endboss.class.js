@@ -4,6 +4,9 @@ class Endboss extends MovableObject {
     width = 250;
     y = 60;
     energy = 100;
+    hurtDuration = 1000;
+    stunDuration = 400;
+    alerted = false;
     offset = { top: 60, left: 30, right: 30, bottom: 20 };
 
     IMAGES_WALKING = [
@@ -45,7 +48,7 @@ class Endboss extends MovableObject {
     ];
 
     /**
-     * Creates the endboss, loads its sprites and starts its behavior loops.
+     * Creates the endboss, loads its sprites and sets its speeds and ranges.
      */
     constructor() {
         super().loadImage(this.IMAGES_WALKING[0]);
@@ -54,63 +57,87 @@ class Endboss extends MovableObject {
         this.loadImages(this.IMAGES_DEAD);
         this.loadImages(this.IMAGES_ATTACK);
         this.x = 2100;
-        this.speed = 0.5;
-        this.baseSpeed = 0.5;
-        this.enragedSpeed = 1.4;
-        this.lungeSpeed = 2.2;
-        this.alertRange = 400;
-        this.attackRange = 220;
-        this.animate();
+        this.baseSpeed = 2;
+        this.enragedSpeed = 3.5;
+        this.lungeSpeed = 5;
+        this.alertRange = 550;
+        this.attackRange = 300;
     }
 
     /**
-     * Starts the movement and animation loops for the endboss.
+     * Updates movement and animation for one game step.
      * @returns {void}
      */
-    animate() {
-        this.startMovementLoop();
-        this.startAnimationLoop();
-    }
-
-    /**
-     * Runs the loop that walks the endboss toward the character when in range.
-     * @returns {void}
-     */
-    startMovementLoop() {
-        this.moveInterval = setInterval(() => {
-            if (this.isDead() || this.isHurt()) {
-                return;
-            }
-            this.updateAggression();
-            let distance = this.getDistanceToCharacter();
-            if (distance < this.alertRange) {
-                this.playApproachSoundOnce();
-                this.chaseCharacter();
-            }
-        }, 1000 / 60);
-    }
-
-    /**
-     * Moves the endboss toward the character, lunging faster when in attack range.
-     * @returns {void}
-     */
-    chaseCharacter() {
-        let characterX = this.world.character.x;
-        let distance = this.getDistanceToCharacter();
-        let speed = distance < this.attackRange ? Math.max(this.speed, this.lungeSpeed) : this.speed;
-        if (characterX < this.x) {
-            this.x -= speed;
-        } else if (characterX > this.x) {
-            this.x += speed;
+    update() {
+        if (!this.isDead() && !this.isStunned()) {
+            this.updateAlertness();
+            this.chaseCharacter();
+        }
+        if (this.isFrameDue(200)) {
+            this.updateAnimation();
         }
     }
 
     /**
-     * Increases the endboss speed as its health drops, making it more aggressive.
+     * Checks whether the endboss is briefly frozen after a hit. Shorter than the hurt time,
+     * so it already attacks again while it is still protected.
+     * @returns {boolean} True while the endboss cannot move.
+     */
+    isStunned() {
+        return this.getTimeSinceHit() < this.stunDuration;
+    }
+
+    /**
+     * Takes damage unless still protected by the previous hit. A hit always alerts the endboss.
+     * @param {number} damage - The amount of energy to subtract.
      * @returns {void}
      */
-    updateAggression() {
-        this.speed = this.energy <= 60 ? this.enragedSpeed : this.baseSpeed;
+    hit(damage) {
+        this.alerted = true;
+        if (!this.isHurt()) {
+            super.hit(damage);
+        }
+    }
+
+    /**
+     * Alerts the endboss once the character comes into range. It stays alerted afterwards.
+     * @returns {void}
+     */
+    updateAlertness() {
+        if (this.getDistanceToCharacter() < this.alertRange) {
+            this.alerted = true;
+        }
+        if (this.alerted) {
+            this.playApproachSoundOnce();
+        }
+    }
+
+    /**
+     * Turns the alerted endboss toward the character and moves it closer.
+     * @returns {void}
+     */
+    chaseCharacter() {
+        this.speed = this.getCurrentSpeed();
+        if (!this.alerted || this.getDistanceToCharacter() <= this.speed) {
+            return;
+        }
+        this.otherDirection = this.getOffsetToCharacter() > 0;
+        if (this.otherDirection) {
+            this.moveRight();
+        } else {
+            this.moveLeft();
+        }
+    }
+
+    /**
+     * Picks the speed: fastest when lunging, faster than normal once health is low.
+     * @returns {number} The speed in pixels per game step.
+     */
+    getCurrentSpeed() {
+        if (this.getDistanceToCharacter() < this.attackRange) {
+            return this.lungeSpeed;
+        }
+        return this.energy <= 60 ? this.enragedSpeed : this.baseSpeed;
     }
 
     /**
@@ -122,16 +149,6 @@ class Endboss extends MovableObject {
             this.approachSoundPlayed = true;
             audioManager.play('endbossApproach');
         }
-    }
-
-    /**
-     * Runs the loop that picks the endboss sprite set based on its state.
-     * @returns {void}
-     */
-    startAnimationLoop() {
-        this.animationInterval = setInterval(() => {
-            this.updateAnimation();
-        }, 200);
     }
 
     /**
@@ -163,10 +180,19 @@ class Endboss extends MovableObject {
     }
 
     /**
+     * Computes how far the character's center is from the endboss's center.
+     * @returns {number} The offset in pixels, positive when the character is on the right.
+     */
+    getOffsetToCharacter() {
+        let character = this.world.character;
+        return character.x + character.width / 2 - (this.x + this.width / 2);
+    }
+
+    /**
      * Computes the horizontal distance to the character.
-     * @returns {number} The distance in pixels, or a large value when no world is linked.
+     * @returns {number} The distance in pixels.
      */
     getDistanceToCharacter() {
-        return this.world ? Math.abs(this.world.character.x - this.x) : 9999;
+        return Math.abs(this.getOffsetToCharacter());
     }
 }
