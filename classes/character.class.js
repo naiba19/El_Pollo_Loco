@@ -102,7 +102,7 @@ class Character extends MovableObject {
      */
     startMovementLoop() {
         setInterval(() => {
-            if (this.isDead()) {
+            if (this.isDead() || this.world.gameOver) {
                 return;
             }
             this.handleMovement();
@@ -192,6 +192,8 @@ class Character extends MovableObject {
     updateAnimation() {
         if (this.isDead()) {
             this.playDeathAnimation();
+        } else if (this.world.gameOver) {
+            return;
         } else if (this.isHurt()) {
             this.playAnimation(this.IMAGES_HURT);
         } else if (this.isAboveGround()) {

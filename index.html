@@ -43,102 +43,102 @@
 
 <body>
     <h1>El Pollo Loco</h1>
-    <div id="canvas-container">
+    <div id="canvas-container" data-state="start">
         <canvas id="canvas" width="720" height="480"></canvas>
         <div id="endscreen-buttons">
             <button id="restart" onclick="world.restart()" style="display:none;"><span class="restart-icon">&#8635;</span>Restart</button>
             <button id="home" onclick="goHome()" style="display:none;"><span class="restart-icon">&#127968;</span>Home</button>
         </div>
+        <button id="sound-btn" class="ui-btn corner-btn top-left" onclick="toggleSound()" aria-label="Sound">&#128266;</button>
         <div id="start-screen">
-            <button id="sound-btn" class="ui-btn corner-btn top-left" onclick="toggleSound()" aria-label="Sound">&#128266;</button>
             <button id="instructions-btn" class="ui-btn corner-btn top-right" onclick="openInstructions()" aria-label="How to Play">&#9000;</button>
             <button id="start" class="ui-btn play-btn" onclick="startGame()" aria-label="Play">&#9654;</button>
             <button id="impressum-btn" class="ui-btn corner-btn bottom-left" onclick="openImpressum()" aria-label="Impressum">&#8505;</button>
             <button id="fullscreen" class="ui-btn corner-btn bottom-right" onclick="fullscreen()" aria-label="Fullscreen">&#x26F6;</button>
         </div>
-    </div>
-    <div id="touch-controls">
-        <button id="btn-left" class="touch-btn" oncontextmenu="return false">&#9664;</button>
-        <button id="btn-right" class="touch-btn" oncontextmenu="return false">&#9654;</button>
-        <button id="btn-jump" class="touch-btn" oncontextmenu="return false">&#10514;</button>
-        <button id="btn-throw" class="touch-btn" oncontextmenu="return false">&#127870;</button>
-    </div>
-    <div id="rotate-overlay">
-        <div class="rotate-icon">&#128260;</div>
-        <p>Please rotate your device to landscape to play.</p>
-    </div>
-    <div id="instructions-overlay" onclick="closeInstructions()">
-        <div class="instructions-dialog" onclick="event.stopPropagation()">
-            <button class="instructions-close" onclick="closeInstructions()" aria-label="Close">&times;</button>
-            <h2>How to Play</h2>
-            <p class="instructions-goal">
-                Help Pepe cross the desert! Collect coins, grab salsa bottles and defeat
-                the giant Endboss at the end of the level to win the game.
-            </p>
-            <div class="instructions-grid">
-                <div class="instruction-item">
-                    <span class="key">&larr;</span>
-                    <span class="key-label">Move Left</span>
-                </div>
-                <div class="instruction-item">
-                    <span class="key">&rarr;</span>
-                    <span class="key-label">Move Right</span>
-                </div>
-                <div class="instruction-item">
-                    <span class="key key-wide">Space</span>
-                    <span class="key-label">Jump</span>
-                </div>
-                <div class="instruction-item">
-                    <span class="key">D</span>
-                    <span class="key-label">Throw Bottle</span>
-                </div>
-            </div>
-            <p class="instructions-touch">On touch devices, use the on-screen buttons: <strong>&#9664; &#9654;</strong> to move, <strong>&#10514;</strong> to jump and <strong>&#127870;</strong> to throw a bottle.</p>
-            <ul class="instructions-tips">
-                <li>Walk over <strong>coins</strong> and <strong>bottles</strong> to collect them &ndash; the bars at the top fill up.</li>
-                <li>You can only throw a bottle if you have collected one.</li>
-                <li>A bottle defeats a normal chicken with <strong>one hit</strong>.</li>
-                <li>The <strong>Endboss</strong> is tougher &ndash; hit him <strong>5 times</strong> with bottles.</li>
-                <li>Touching an enemy costs health. If the health bar is empty, the game is over.</li>
-            </ul>
+        <div id="touch-controls">
+            <button id="btn-left" class="touch-btn" oncontextmenu="return false">&#9664;</button>
+            <button id="btn-right" class="touch-btn" oncontextmenu="return false">&#9654;</button>
+            <button id="btn-jump" class="touch-btn" oncontextmenu="return false">&#10514;</button>
+            <button id="btn-throw" class="touch-btn" oncontextmenu="return false">&#127870;</button>
         </div>
-    </div>
-    <div id="impressum-overlay" onclick="closeImpressum()">
-        <div class="impressum-dialog" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="impressum-title">
-            <button class="impressum-close" onclick="closeImpressum()" aria-label="Close">&times;</button>
-            <h1 id="impressum-title">Legal Notice (Impressum)</h1>
+        <div id="rotate-overlay">
+            <div class="rotate-icon">&#128260;</div>
+            <p>Please rotate your device to landscape to play.</p>
+        </div>
+        <div id="instructions-overlay" onclick="closeInstructions()">
+            <div class="instructions-dialog" onclick="event.stopPropagation()">
+                <button class="instructions-close" onclick="closeInstructions()" aria-label="Close">&times;</button>
+                <h2>How to Play</h2>
+                <p class="instructions-goal">
+                    Help Pepe cross the desert! Collect coins, grab salsa bottles and defeat
+                    the giant Endboss at the end of the level to win the game.
+                </p>
+                <div class="instructions-grid">
+                    <div class="instruction-item">
+                        <span class="key">&larr;</span>
+                        <span class="key-label">Move Left</span>
+                    </div>
+                    <div class="instruction-item">
+                        <span class="key">&rarr;</span>
+                        <span class="key-label">Move Right</span>
+                    </div>
+                    <div class="instruction-item">
+                        <span class="key key-wide">Space</span>
+                        <span class="key-label">Jump</span>
+                    </div>
+                    <div class="instruction-item">
+                        <span class="key">D</span>
+                        <span class="key-label">Throw Bottle</span>
+                    </div>
+                </div>
+                <p class="instructions-touch">On touch devices, use the on-screen buttons: <strong>&#9664; &#9654;</strong> to move, <strong>&#10514;</strong> to jump and <strong>&#127870;</strong> to throw a bottle.</p>
+                <ul class="instructions-tips">
+                    <li>Walk over <strong>coins</strong> and <strong>bottles</strong> to collect them &ndash; the bars at the top fill up.</li>
+                    <li>You can only throw a bottle if you have collected one.</li>
+                    <li>A bottle defeats a normal chicken with <strong>one hit</strong>.</li>
+                    <li>The <strong>Endboss</strong> is tougher &ndash; hit him <strong>5 times</strong> with bottles.</li>
+                    <li>Touching an enemy costs health. If the health bar is empty, the game is over.</li>
+                </ul>
+            </div>
+        </div>
+        <div id="impressum-overlay" onclick="closeImpressum()">
+            <div class="impressum-dialog" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="impressum-title">
+                <button class="impressum-close" onclick="closeImpressum()" aria-label="Close">&times;</button>
+                <h1 id="impressum-title">Legal Notice (Impressum)</h1>
 
-            <h2>Information according to Section 5 DDG</h2>
-            <p>
-                <strong>Max Mustermann</strong><br>
-                Musterstra&szlig;e 1<br>
-                12345 Musterstadt<br>
-                Germany
-            </p>
+                <h2>Information according to Section 5 DDG</h2>
+                <p>
+                    <strong>Max Mustermann</strong><br>
+                    Musterstra&szlig;e 1<br>
+                    12345 Musterstadt<br>
+                    Germany
+                </p>
 
-            <h2>Contact</h2>
-            <p>
-                Phone: +49 (0) 123 456789<br>
-                Email: <a href="mailto:max@mustermann.example">max@mustermann.example</a>
-            </p>
+                <h2>Contact</h2>
+                <p>
+                    Phone: +49 (0) 123 456789<br>
+                    Email: <a href="mailto:max@mustermann.example">max@mustermann.example</a>
+                </p>
 
-            <h2>About This Project</h2>
-            <p>
-                <strong>El Pollo Loco</strong> is an educational project developed as part of the training program at Developer Akademie GmbH.
-            </p>
-            <p>
-                The project is managed and developed by Naiba Radshabov for educational and practice purposes.
-            </p>
-            <p>
-                The project tasks and related content have been provided by Developer Akademie GmbH.
-            </p>
+                <h2>About This Project</h2>
+                <p>
+                    <strong>El Pollo Loco</strong> is an educational project developed as part of the training program at Developer Akademie GmbH.
+                </p>
+                <p>
+                    The project is managed and developed by Naiba Radshabov for educational and practice purposes.
+                </p>
+                <p>
+                    The project tasks and related content have been provided by Developer Akademie GmbH.
+                </p>
 
-            <h2>Liability for Content</h2>
-            <p>
-                The content of this educational project has been created with the greatest possible care. However, no guarantee is given regarding the completeness, accuracy or timeliness of the information provided.
-            </p>
+                <h2>Liability for Content</h2>
+                <p>
+                    The content of this educational project has been created with the greatest possible care. However, no guarantee is given regarding the completeness, accuracy or timeliness of the information provided.
+                </p>
 
-            <a class="back-link" href="#" onclick="closeImpressum(); return false;">&larr; Back to the Game</a>
+                <a class="back-link" href="#" onclick="closeImpressum(); return false;">&larr; Back to the Game</a>
+            </div>
         </div>
     </div>
 </body>

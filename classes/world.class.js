@@ -1,6 +1,6 @@
 class World {
     character = new Character();
-    level = level1;
+    level = createLevel1();
     keyboard;
     camera_x = 0;
     statusBar = new StatusBar();
@@ -249,9 +249,22 @@ class World {
         this.gameOver = true;
         this.gameOverImage = new Image();
         this.gameOverImage.src = imageSrc;
-        document.getElementById('touch-controls').style.display = 'none';
+        setGameState('ended');
         audioManager.stopAllLoops();
         audioManager.play(soundName);
+    }
+
+    /**
+     * Restarts the music after unmuting and lets running or snoring sounds start again.
+     * @returns {void}
+     */
+    resumeSounds() {
+        if (this.gameOver) {
+            return;
+        }
+        this.character.isRunningSoundPlaying = false;
+        this.character.isSnoreSoundPlaying = false;
+        audioManager.playLoop('music');
     }
 
     /**
@@ -261,7 +274,7 @@ class World {
     restart() {
         document.getElementById('restart').style.display = 'none';
         document.getElementById('home').style.display = 'none';
-        document.getElementById('touch-controls').style.display = '';
+        setGameState('playing');
         this.gameOver = false;
         this.gameOverImage = null;
         this.resetCharacter();

@@ -3,41 +3,6 @@ let world;
 let keyboard = new Keyboard();
 
 /**
- * Detects if the device actually supports touch input (not a DevTools simulation).
- * Uses multiple heuristics since DevTools can simulate media queries perfectly.
- * @returns {boolean} True if device has actual touch capability.
- */
-function isTouchDevice() {
-    // Check 1: navigator.maxTouchPoints (most reliable for actual devices)
-    // DevTools in responsive mode often reports 0
-    if (navigator.maxTouchPoints !== undefined && navigator.maxTouchPoints > 0) {
-        return true;
-    }
-
-    // Check 2: ontouchstart (older but still valid)
-    if (window.ontouchstart !== undefined) {
-        return true;
-    }
-
-    // Check 3: Check if touch events were actually fired on interaction
-    // (This helps distinguish real touch from DevTools simulation)
-    if (window.matchMedia('(pointer: fine)').matches && navigator.maxTouchPoints === 0) {
-        return false; // Desktop with fine pointer and no touch points = not a touch device
-    }
-
-    // If media queries match but no actual touch capability detected, assume desktop
-    if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
-        // Additional check: if maxTouchPoints is explicitly 0, it's likely a desktop in responsive mode
-        if (navigator.maxTouchPoints === 0) {
-            return false;
-        }
-        return true;
-    }
-
-    return false;
-}
-
-/**
  * Grabs the canvas element. Called once before the game starts.
  * @returns {void}
  */
@@ -46,18 +11,12 @@ function init() {
 }
 
 /**
- * Shows or hides touch controls based on actual device capabilities.
+ * Stores the current game state on the container; style.css shows the matching controls.
+ * @param {'start'|'playing'|'ended'} state - The new game state.
  * @returns {void}
  */
-function updateTouchControlsVisibility() {
-    const touchControls = document.getElementById('touch-controls');
-    if (!touchControls) return;
-
-    if (isTouchDevice()) {
-        touchControls.style.display = '';  // Use CSS default (flex on appropriate media queries)
-    } else {
-        touchControls.style.display = 'none';  // Hide on non-touch devices
-    }
+function setGameState(state) {
+    document.getElementById('canvas-container').dataset.state = state;
 }
 
 /**
@@ -76,6 +35,7 @@ function startGame() {
     audioManager.play('gameStart');
     audioManager.playLoop('music');
     world = new World(canvas, keyboard);
+    setGameState('playing');
 }
 
 /**
@@ -88,7 +48,7 @@ function goHome() {
     }
     document.getElementById('restart').style.display = 'none';
     document.getElementById('home').style.display = 'none';
-    updateTouchControlsVisibility();
+    setGameState('start');
     document.getElementById('start-screen').style.display = 'block';
     document.getElementById('start').style.display = 'inline-flex';
     audioManager.stopAllLoops();
@@ -127,10 +87,7 @@ function initTouchControls() {
     bindTouchButton('btn-throw', 'D');
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    initTouchControls();
-    updateTouchControlsVisibility();
-});
+document.addEventListener('DOMContentLoaded', initTouchControls);
 
 /**
  * Opens the instructions dialog.
@@ -221,28 +178,12 @@ function checkOrientation() {
     canvas.style.width = '';
     canvas.style.height = '';
     let availableWidth = Math.min(container.parentElement.clientWidth, 720);
-    let reservedHeight = window.innerHeight - container.getBoundingClientRect().top - getTouchControlsHeight() - 16;
+    let reservedHeight = window.innerHeight - container.getBoundingClientRect().top - 16;
     let scale = Math.min(availableWidth / 720, reservedHeight / 480, 1);
     if (scale > 0 && scale < 1) {
         canvas.style.width = `${Math.floor(720 * scale)}px`;
         canvas.style.height = `${Math.floor(480 * scale)}px`;
     }
-}
-
-/**
- * Returns the height of the touch controls bar, or 0 when it is hidden or overlaid.
- * @returns {number} The touch controls height in pixels.
- */
-function getTouchControlsHeight() {
-    let controls = document.getElementById('touch-controls');
-    if (!controls || getComputedStyle(controls).display === 'none') {
-        return 0;
-    }
-    let position = getComputedStyle(controls).position;
-    if (position === 'absolute' || position === 'fixed') {
-        return 0;
-    }
-    return controls.offsetHeight + 12;
 }
 
 window.addEventListener("resize", checkOrientation);

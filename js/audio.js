@@ -28,6 +28,7 @@ class AudioManager {
         };
         this.audioElements = {};
         this.activeLoops = new Set();
+        this.activeEffects = new Set();
     }
 
     /**
@@ -66,7 +67,9 @@ class AudioManager {
         let instance = audio.cloneNode();
         instance.volume = audio.volume;
         instance.muted = false;
-        instance.play().catch(() => {});
+        this.activeEffects.add(instance);
+        instance.addEventListener('ended', () => this.activeEffects.delete(instance));
+        instance.play().catch(() => this.activeEffects.delete(instance));
     }
 
     /**
@@ -118,7 +121,16 @@ class AudioManager {
     }
 
     /**
-     * Mutes or unmutes every registered sound and silences loops when muted.
+     * Stops all one-shot effects that are still playing.
+     * @returns {void}
+     */
+    stopAllEffects() {
+        this.activeEffects.forEach(effect => effect.pause());
+        this.activeEffects.clear();
+    }
+
+    /**
+     * Mutes or unmutes every registered sound and silences everything when muted.
      * @returns {void}
      */
     applyMute() {
@@ -128,6 +140,7 @@ class AudioManager {
         });
         if (muted) {
             this.stopAllLoops();
+            this.stopAllEffects();
         }
     }
 }

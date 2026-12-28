@@ -74,4 +74,15 @@ function createLevel1() {
     );
 }
 
-const level1 = createLevel1();
+/**
+ * Loads the background images into the browser cache so the first frame is not empty.
+ * @returns {void}
+ */
+function preloadBackground() {
+    ['air', '3_third_layer/1', '3_third_layer/2', '2_second_layer/1',
+        '2_second_layer/2', '1_first_layer/1', '1_first_layer/2'].forEach(name => {
+        new Image().src = `images/5_background/layers/${name}.png`;
+    });
+}
+
+preloadBackground();
