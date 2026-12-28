@@ -57,6 +57,7 @@ DrawableObject
 | `classes/` | Game objects, world, renderer and keyboard state |
 | `js/` | Start and end of the game, audio, sound setting and fullscreen |
 | `levels/` | Level setup |
+| `css/` | Styles for the game, dialogs and mobile devices; `style.css` holds the basics |
 | `images/`, `audio/`, `fonts/` | Assets |
 
 ## Challenges and solutions

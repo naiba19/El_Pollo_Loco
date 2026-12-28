@@ -1,0 +1,204 @@
+/* Game area: canvas, start screen, buttons and endscreen */
+
+canvas {
+    background-color: black;
+    display: block;
+    border: 1px solid black;
+    box-sizing: border-box;
+    width: 720px;
+    height: 480px;
+    max-width: 100%;
+    aspect-ratio: 720 / 480;
+}
+
+#canvas-container {
+    position: relative;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    width: 720px;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#canvas-container:fullscreen {
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#canvas-container:fullscreen canvas {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 720 / 480;
+    object-fit: contain;
+}
+
+/* The container's data-state (start, playing, ended) decides which controls are visible */
+#canvas-container:not([data-state="start"]) #start-screen,
+#canvas-container:not([data-state="ended"]) #endscreen-buttons {
+    display: none;
+}
+
+#canvas-container:fullscreen #start-screen {
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+#endscreen-buttons {
+    position: absolute;
+    bottom: 24px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    z-index: 20;
+    pointer-events: none;
+}
+
+#endscreen-buttons button {
+    pointer-events: auto;
+}
+
+#restart,
+#home {
+    margin: 0;
+    padding: 12px 32px;
+    font-family: 'Poppins', Arial, Helvetica, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #fff;
+    background: radial-gradient(circle at 30% 30%, #ffb74d 0%, #f57c00 70%, #e65100 100%);
+    border: 3px solid #7a3b12;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#restart:hover {
+    transform: scale(1.06);
+    filter: brightness(1.1);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.5);
+}
+
+#restart:active {
+    transform: scale(0.96);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.restart-icon {
+    display: inline-block;
+    margin-right: 10px;
+    font-size: 22px;
+    vertical-align: -2px;
+}
+
+#start-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('../images/9_intro_outro_screens/start/startscreen_1.png');
+    background-size: 100% 100%;
+    background-position: center;
+}
+
+.ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 3px solid #7a3b12;
+    background: radial-gradient(circle at 30% 30%, #ffb74d 0%, #f57c00 70%, #e65100 100%);
+    color: #fff;
+    font-size: 24px;
+    font-family: inherit;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+    text-decoration: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    box-sizing: border-box;
+    padding: 0;
+}
+
+.ui-btn:hover {
+    transform: scale(1.1);
+    filter: brightness(1.1);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.5);
+}
+
+.ui-btn:active {
+    transform: scale(0.96);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.corner-btn {
+    position: absolute;
+    z-index: 5;
+}
+
+.top-left {
+    top: 14px;
+    left: 14px;
+}
+
+#sound-btn {
+    z-index: 25;
+}
+
+/* During the game the top left corner belongs to the status bars */
+#canvas-container:not([data-state="start"]) #sound-btn {
+    left: calc(50% - 26px);
+}
+
+.top-right {
+    top: 14px;
+    right: 14px;
+}
+
+.bottom-left {
+    bottom: 14px;
+    left: 14px;
+}
+
+.bottom-right {
+    bottom: 14px;
+    right: 14px;
+}
+
+.play-btn {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 96px;
+    height: 96px;
+    font-size: 44px;
+    z-index: 6;
+    border-width: 4px;
+}
+
+.play-btn:hover {
+    transform: translateX(-50%) scale(1.08);
+}
+
+.play-btn:active {
+    transform: translateX(-50%) scale(0.95);
+}
